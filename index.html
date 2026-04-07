@@ -101,7 +101,7 @@ canvas#sprites{position:absolute;inset:0;width:100%;height:100%;image-rendering:
 <div id="title-scr" class="scr on">
   <canvas id="title-canvas" width="80" height="50"></canvas>
   <h1>ECO LIFE</h1>
-  <div class="t-sub">A DAY IN IRVINE</div>
+  <div class="t-sub">A DAY IN Irvine</div>
   <button class="start-btn" onclick="startGame()">START YOUR DAY</button>
   <div class="t-hint">chiptune audio enabled</div>
 </div>
@@ -119,7 +119,7 @@ canvas#sprites{position:absolute;inset:0;width:100%;height:100%;image-rendering:
 <div id="secret-scr" class="scr">
   <div class="s-badge">🌍</div>
   <div class="end-title">SECRET ENDING<br>UNLOCKED</div>
-  <div class="s-rank">GUARDIAN OF IRVINE</div>
+  <div class="s-rank">GUARDIAN OF Irvine</div>
   <p class="e-msg" id="secret-msg"></p>
   <div class="e-links">
     <a href="https://www.shfb.org/" target="_blank">Second Harvest of Silicon Valley</a>
@@ -148,19 +148,19 @@ function parseSprite(rows){return rows.map(r=>[...r].map(c=>P[c]||P._));}
 const CHAR_IDLE=parseSprite(['____HHHH____','___HHHHHH___','___HSSHSS___','___SSWSWS___','___SSSSSS___','____SSSS____','___BBBBBB___','__BBBBBBBB__','__BBBBBBBB__','_BBBBBBBBBB_','____BBBB____','____BBBB____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
 const CHAR_WALK=parseSprite(['____HHHH____','___HHHHHH___','___HSSHSS___','___SSWSWS___','___SSSSSS___','____SSSS____','___BBBBBB___','__BBBBBBBB__','__BBBBBBBB__','_BBBBBBBBBB_','____BBBB____','____BBBB____','___S____S___','__S______S__','__KK____KK__','__KK____KK__']);
 
-// Mom  long auburn hair, green top
+// Mom — long auburn hair, green top
 const NPC_MOM=parseSprite(['___EEEEEE___','__EEEEEEEE__','__EESSEESS__','__ESSWSWSE__','__ESSSSSSE__','__E_SSSS_E__','___GGGGGG___','__GGGGGGGG__','__GGGGGGGG__','_GGGGGGGGGG_','____GGGG____','____GGGG____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
 
-// Lunch Lady  hair net, white apron over red
+// Lunch Lady — hair net, white apron over red
 const NPC_LUNCHLADY=parseSprite(['___IIIIII___','__IIIIIIII__','__IHSSHSSI__','___SSWSWS___','___SSSSSS___','____SSSS____','___WWWWWW___','__WWRRRWWW__','__WWRRRWWW__','_WWWRRRWWW__','____WWWW____','____RRRR____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
 
-// Friend  spiky dark hair, orange shirt
+// Friend — spiky dark hair, orange shirt
 const NPC_FRIEND=parseSprite(['____KKKK____','___KKNKKK___','__KKKKKKKK__','___KSSKSS___','___SSWSWS___','____SSSS____','___OOOOOO___','__OOOOOOOO__','__OOOOOOOO__','_OOOOOOOOOO_','____OOOO____','____OOOO____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
 
-// Farmer woman  wide sun hat, long hair, dark green overalls
+// Farmer woman — wide sun hat, long hair, dark green overalls
 const NPC_FARMER=parseSprite(['__TTTTTTTT__','_TTTTTTTTTT_','___ESSEESS__','___ESSSWSE__','___SSSSSSE__','___E_SS_E___','___DDDDDD___','__DDZZDDZD__','__DDDDDDDD__','_DDZDDDZDD__','____DDDD____','____DDDD____','____S__S____','____S__S____','___TT__TT___','___TT__TT___']);
 
-// Dad  short hair, stubble jaw, maroon shirt
+// Dad — short hair, stubble jaw, maroon shirt
 const NPC_DAD=parseSprite(['____HHHH____','___HHHHHH___','___HSSHSS___','___SSWSWS___','___SJSSJSS__','____SSSS____','___MMMMMM___','__MMMMMMMM__','__MMMMMMMM__','_MMMMMMMMMM_','____MMMM____','____MMMM____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
 
 // Alarm clock (small centered in 12x16)
@@ -237,7 +237,7 @@ const SCENES={
     ctx.fillStyle='#aaa';ctx.fillRect(20,58,4,44);ctx.fillRect(180,58,4,44);ctx.fillRect(346,58,4,44);
     ctx.fillStyle='#bbb';ctx.fillRect(40,104,60,20);ctx.fillRect(130,104,60,20);ctx.fillRect(230,104,60,20);
     ctx.fillStyle='#e85';ctx.fillRect(45,107,20,14);ctx.fillStyle='#6a4';ctx.fillRect(135,107,20,14);ctx.fillStyle='#da3';ctx.fillRect(235,107,20,14);
-    ctx.fillStyle='#345';ctx.fillRect(100,10,170,30);ctx.fillStyle='#fff';ctx.font='bold 9px monospace';ctx.fillText('IRVINE CAFETERIA',110,30);
+    ctx.fillStyle='#345';ctx.fillRect(100,10,170,30);ctx.fillStyle='#fff';ctx.font='bold 9px monospace';ctx.fillText('NORTHWOOD CAFETERIA',110,30);
   }},
   hallway:{draw(ctx){
     ctx.fillStyle='#c8c0a8';ctx.fillRect(0,0,370,260);
@@ -348,42 +348,42 @@ function sfxVictory(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>note(f,'sq
 // ============ GAME DATA ============
 const rounds=[
   {scene:'bedroom',charPos:50,charYpos:145,npc:null,speaker:'ALARM CLOCK',
-   text:"BEEP BEEP! 6:30 AM. Rise and shine! Time to start your day in Greenville. Get up and head to the kitchen for breakfast!",
+   text:"BEEP BEEP! 6:30 AM. Rise and shine! Time to start your day in irvine. Get up and head to the kitchen for breakfast!",
    choices:[{sprite:null,label:"Get up!",points:0,good:true,auto:true,feedback:"You stretch, yawn, and head downstairs. What a beautiful morning!",fact:null}]},
   {scene:'kitchen',charPos:80,charYpos:148,npc:'MOM',speaker:'MOM',
-   text:"Good morning, sweetie! I've got two breakfast options  oatmeal with fruit, or sugary cereal. What sounds good?",
+   text:"Good morning, sweetie! I've got two breakfast options — oatmeal with fruit, or sugary cereal. What sounds good?",
    choices:[
-     {sprite:SPRITE_OATMEAL,label:"Oatmeal & Fruit",points:100,good:true,feedback:"Great choice! Oats are locally grown and have one of the smallest carbon footprints of any crop.",fact:"ECO FACT: Oats require 80% less water to produce than most animal-based breakfasts. Growing oats also helps build healthy topsoil  the same soil that stores carbon and fights climate change."},
+     {sprite:SPRITE_OATMEAL,label:"Oatmeal & Fruit",points:100,good:true,feedback:"Great choice! Oats are locally grown and have one of the smallest carbon footprints of any crop.",fact:"ECO FACT: Oats require 80% less water to produce than most animal-based breakfasts. Growing oats also helps build healthy topsoil — the same soil that stores carbon and fights climate change."},
      {sprite:SPRITE_CEREAL,label:"Sugary Cereal",points:20,good:false,feedback:"That cereal is heavily processed and shipped across the country. All that manufacturing and transport adds up.",fact:"ECO FACT: Ultra-processed foods account for a huge share of food-related emissions. The factories, packaging, and long-distance shipping all create CO2. Plus, the sugar often comes from monoculture farms that degrade soil health."}]},
   {scene:'cafeteria',charPos:55,charYpos:145,npc:'LUNCH LADY',speaker:'LUNCH LADY',
    text:"Welcome to lunch! California law says every meal has to include a fruit or vegetable serving. Today's specials: Fried Chicken Sandwich, or Chicken Tenders with Fries. Pick one!",
    choices:[
-     {sprite:SPRITE_SANDWICH,label:"Chicken Sandwich",points:15,good:false,feedback:"Uh oh  the sandwich doesn't come with a fruit or veggie. California regulations say you MUST take one, so you also have to grab a juice box... but you don't want it.",fact:"FOOD WASTE FACT: Because the sandwich has no vegetable component, you're forced to take an unwanted juice to meet California's school meal rules. That juice goes straight in the trash. Across the state, MILLIONS of pounds of food get thrown away in school cafeterias every year  much of it mandatory sides that students never wanted.",followUp:{speaker:'YOU',text:"*sigh* You toss the juice box in the trash. That's food  and resources  completely wasted just because the meal didn't have its own veggie component built in."}},
-     {sprite:SPRITE_TENDERS,label:"Tenders & Fries",points:100,good:true,feedback:"Smart pick! The fries count as your vegetable serving (potatoes are a vegetable!), so you don't need to take anything extra. Nothing gets wasted!",fact:"FOOD WASTE FACT: When a meal already includes its required veggie or fruit, students don't have to take unwanted extras that end up in the trash. Reducing food waste at school is one of the easiest ways to shrink a cafeteria's carbon footprint. Wasted food in landfills produces methane  a greenhouse gas 80x more potent than CO2 over 20 years."}]},
+     {sprite:SPRITE_SANDWICH,label:"Chicken Sandwich",points:15,good:false,feedback:"Uh oh — the sandwich doesn't come with a fruit or veggie. California regulations say you MUST take one, so you also have to grab a juice box... but you don't want it.",fact:"FOOD WASTE FACT: Because the sandwich has no vegetable component, you're forced to take an unwanted juice to meet California's school meal rules. That juice goes straight in the trash. Across the state, MILLIONS of pounds of food get thrown away in school cafeterias every year — much of it mandatory sides that students never wanted.",followUp:{speaker:'YOU',text:"*sigh* You toss the juice box in the trash. That's food — and resources — completely wasted just because the meal didn't have its own veggie component built in."}},
+     {sprite:SPRITE_TENDERS,label:"Tenders & Fries",points:100,good:true,feedback:"Smart pick! The fries count as your vegetable serving (potatoes are a vegetable!), so you don't need to take anything extra. Nothing gets wasted!",fact:"FOOD WASTE FACT: When a meal already includes its required veggie or fruit, students don't have to take unwanted extras that end up in the trash. Reducing food waste at school is one of the easiest ways to shrink a cafeteria's carbon footprint. Wasted food in landfills produces methane — a greenhouse gas 80x more potent than CO2 over 20 years."}]},
   {scene:'hallway',charPos:40,charYpos:150,npc:'FRIEND',speaker:'FRIEND',
    text:"Hey! I've got snacks. Want some imported chips from overseas, or there's fresh carrots from the school garden?",
    choices:[
-     {sprite:SPRITE_CHIPS,label:"Imported Chips",points:10,good:false,feedback:"Those chips were shipped thousands of miles in plastic packaging. The transport emissions and packaging waste really add up.",fact:"ECO FACT: Food transportation  called 'food miles'  accounts for about 6% of all greenhouse gas emissions. Heavily packaged snack foods also generate tons of plastic waste that can take 400+ years to decompose in landfills."},
-     {sprite:SPRITE_CARROT,label:"Garden Carrots",points:100,good:true,feedback:"From the school garden right to your hand! Zero food miles, zero packaging, zero waste.",fact:"SOIL FACT: School gardens don't just grow food  they build healthy soil. Healthy soil is one of Earth's biggest carbon sinks, storing more carbon than all the world's forests combined. Every carrot pulled from healthy soil is a tiny act of climate action."}]},
+     {sprite:SPRITE_CHIPS,label:"Imported Chips",points:10,good:false,feedback:"Those chips were shipped thousands of miles in plastic packaging. The transport emissions and packaging waste really add up.",fact:"ECO FACT: Food transportation — called 'food miles' — accounts for about 6% of all greenhouse gas emissions. Heavily packaged snack foods also generate tons of plastic waste that can take 400+ years to decompose in landfills."},
+     {sprite:SPRITE_CARROT,label:"Garden Carrots",points:100,good:true,feedback:"From the school garden right to your hand! Zero food miles, zero packaging, zero waste.",fact:"SOIL FACT: School gardens don't just grow food — they build healthy soil. Healthy soil is one of Earth's biggest carbon sinks, storing more carbon than all the world's forests combined. Every carrot pulled from healthy soil is a tiny act of climate action."}]},
   {scene:'park',charPos:170,charYpos:145,npc:null,speaker:'YOU',
    text:"After school, you head to the park. You're thirsty! There's a water fountain, or you could buy a plastic water bottle from the vending machine.",
    choices:[
-     {sprite:SPRITE_WATERBOTTLE,label:"Refill Bottle",points:100,good:true,feedback:"Perfect! Your reusable bottle saves another piece of plastic from ending up in a landfill or the ocean.",fact:"WASTE FACT: A single reusable bottle replaces about 150 plastic bottles per year. Only 30% of plastic bottles actually get recycled  the rest end up in landfills where they take 450 years to break down, slowly releasing microplastics into the soil and water."},
-     {sprite:SPRITE_SODACAN,label:"Plastic Bottle",points:0,good:false,feedback:"That plastic bottle will probably outlive your great-great-grandchildren. Literally.",fact:"METHANE FACT: When plastic and food waste decompose in landfills without oxygen, they produce methane. Landfills are the third-largest source of methane in the US. This methane also accelerates permafrost thaw in the Arctic, which releases even MORE stored methane  a dangerous feedback loop."}]},
+     {sprite:SPRITE_WATERBOTTLE,label:"Refill Bottle",points:100,good:true,feedback:"Perfect! Your reusable bottle saves another piece of plastic from ending up in a landfill or the ocean.",fact:"WASTE FACT: A single reusable bottle replaces about 150 plastic bottles per year. Only 30% of plastic bottles actually get recycled — the rest end up in landfills where they take 450 years to break down, slowly releasing microplastics into the soil and water."},
+     {sprite:SPRITE_SODACAN,label:"Plastic Bottle",points:0,good:false,feedback:"That plastic bottle will probably outlive your great-great-grandchildren. Literally.",fact:"METHANE FACT: When plastic and food waste decompose in landfills without oxygen, they produce methane. Landfills are the third-largest source of methane in the US. This methane also accelerates permafrost thaw in the Arctic, which releases even MORE stored methane — a dangerous feedback loop."}]},
   {scene:'secondharvest',charPos:60,charYpos:125,npc:'FARMER',speaker:'FARMER',
    text:"Welcome to Second Harvest Community Farm! We're composting food scraps to feed the soil. Do you want to compost your leftovers, or just toss everything in the trash?",
    choices:[
-     {sprite:SPRITE_COMPOST,label:"Compost It",points:100,good:true,feedback:"Amazing! Composting turns waste into rich soil instead of methane-producing landfill waste.",fact:"SOIL FACT: Composting doesn't just reduce waste  it rebuilds topsoil. The world loses 24 billion tons of topsoil every year to erosion and bad farming. Healthy soil stores water, sequesters carbon, and grows nutritious food. Composting closes the loop: food becomes soil becomes food again."},
-     {sprite:SPRITE_TRASH,label:"Trash It",points:0,good:false,feedback:"Into the landfill it goes... where it'll rot without oxygen and pump methane into the atmosphere for decades.",fact:"PERMAFROST FACT: Methane from landfills contributes to global warming, which is thawing Arctic permafrost. Permafrost contains 1.5 TRILLION tons of frozen carbon  twice what's currently in the atmosphere. As it melts, that carbon becomes CO2 and methane, warming the planet even faster. Every bit of food waste we divert from landfills helps slow this cycle."}]},
+     {sprite:SPRITE_COMPOST,label:"Compost It",points:100,good:true,feedback:"Amazing! Composting turns waste into rich soil instead of methane-producing landfill waste.",fact:"SOIL FACT: Composting doesn't just reduce waste — it rebuilds topsoil. The world loses 24 billion tons of topsoil every year to erosion and bad farming. Healthy soil stores water, sequesters carbon, and grows nutritious food. Composting closes the loop: food becomes soil becomes food again."},
+     {sprite:SPRITE_TRASH,label:"Trash It",points:0,good:false,feedback:"Into the landfill it goes... where it'll rot without oxygen and pump methane into the atmosphere for decades.",fact:"PERMAFROST FACT: Methane from landfills contributes to global warming, which is thawing Arctic permafrost. Permafrost contains 1.5 TRILLION tons of frozen carbon — twice what's currently in the atmosphere. As it melts, that carbon becomes CO2 and methane, warming the planet even faster. Every bit of food waste we divert from landfills helps slow this cycle."}]},
   {scene:'dinner',charPos:100,charYpos:135,npc:'DAD',speaker:'DAD',
    text:"Dinner time! Tonight it's either imported beef steak, or lentil soup made with veggies from Second Harvest farm. What'll it be?",
    choices:[
-     {sprite:SPRITE_STEAK,label:"Imported Steak",points:5,good:false,feedback:"Beef has the largest environmental footprint of any common food  by a huge margin.",fact:"CLIMATE FACT: Producing 1 pound of beef requires 1,800 gallons of water and generates 27x more CO2 than producing lentils. Cattle ranching is the #1 driver of Amazon deforestation, destroying trees that absorb CO2. The cattle themselves produce methane through digestion  livestock account for 14.5% of all global greenhouse gas emissions."},
-     {sprite:SPRITE_LENTILS,label:"Lentil Soup",points:100,good:true,feedback:"Lentils are a protein powerhouse that actually HELP the environment!",fact:"SOIL FACT: Lentils are nitrogen-fixing plants  their roots pull nitrogen from the air and deposit it in the soil, naturally fertilizing the earth for the next crop. This means farmers need less synthetic fertilizer (which is made from fossil fuels). Lentils need 50x less water than beef per gram of protein."}]},
+     {sprite:SPRITE_STEAK,label:"Imported Steak",points:5,good:false,feedback:"Beef has the largest environmental footprint of any common food — by a huge margin.",fact:"CLIMATE FACT: Producing 1 pound of beef requires 1,800 gallons of water and generates 27x more CO2 than producing lentils. Cattle ranching is the #1 driver of Amazon deforestation, destroying trees that absorb CO2. The cattle themselves produce methane through digestion — livestock account for 14.5% of all global greenhouse gas emissions."},
+     {sprite:SPRITE_LENTILS,label:"Lentil Soup",points:100,good:true,feedback:"Lentils are a protein powerhouse that actually HELP the environment!",fact:"SOIL FACT: Lentils are nitrogen-fixing plants — their roots pull nitrogen from the air and deposit it in the soil, naturally fertilizing the earth for the next crop. This means farmers need less synthetic fertilizer (which is made from fossil fuels). Lentils need 50x less water than beef per gram of protein."}]},
   {scene:'night',charPos:155,charYpos:148,npc:null,speaker:'YOU',
    text:"What a day! Time for a bedtime snack. Mom left out local berries and honey, or there's a big beef burger you could microwave.",
    choices:[
-     {sprite:SPRITE_BERRIES,label:"Berries & Honey",points:100,good:true,feedback:"Local berries support nearby farms and pollinators. Bees are essential to our food system!",fact:"ECOSYSTEM FACT: One-third of all the food we eat depends on bee pollination. Local honey supports beekeepers who maintain healthy hives. By buying local, you reduce transport emissions AND help sustain the pollinator networks that keep our food supply alive. Plus  healthy soil from local farms stores carbon underground where it belongs."},
+     {sprite:SPRITE_BERRIES,label:"Berries & Honey",points:100,good:true,feedback:"Local berries support nearby farms and pollinators. Bees are essential to our food system!",fact:"ECOSYSTEM FACT: One-third of all the food we eat depends on bee pollination. Local honey supports beekeepers who maintain healthy hives. By buying local, you reduce transport emissions AND help sustain the pollinator networks that keep our food supply alive. Plus — healthy soil from local farms stores carbon underground where it belongs."},
      {sprite:SPRITE_BURGER,label:"Beef Burger",points:5,good:false,feedback:"More beef, more emissions. Plus microwaving processed food uses extra energy for packaging that goes straight to the landfill.",fact:"FULL PICTURE: That burger's footprint includes: deforestation for cattle grazing, methane from the cow, fossil fuels for processing and freezing, plastic packaging for the landfill, and energy to microwave it. Every step in the chain adds up. Meanwhile, those berries grew in sunshine and rain a few miles away."}]}
 ];
 
@@ -456,31 +456,29 @@ function endGame(){
 
   if(pct>=0.85){
     badge.textContent='🌳';title.textContent='ECO CHAMPION';title.style.color='#3f3';
-    rank.textContent='RANK S  ALMOST PERFECT';rank.style.color='#3f3';
-    msg.textContent="Incredible! You were SO close to a perfect day. Just one or two slips kept you from unlocking the secret ending. Your choices saved food from the landfill, protected soil, and cut emissions. Try one more time for that flawless run  there's a secret waiting for you...";msg.style.color='#afa';
+    rank.textContent='RANK S — ALMOST PERFECT';rank.style.color='#3f3';
+    msg.textContent="Incredible! You were SO close to a perfect day. Just one or two slips kept you from unlocking the secret ending. Your choices saved food from the landfill, protected soil, and cut emissions. Try one more time for that flawless run — there's a secret waiting for you...";msg.style.color='#afa';
   }else if(pct>=0.65){
     badge.textContent='🌿';title.textContent='GREEN ALLY';title.style.color='#8c8';
-    rank.textContent='RANK A  SOLID EFFORT';rank.style.color='#8c8';
+    rank.textContent='RANK A — SOLID EFFORT';rank.style.color='#8c8';
     msg.textContent="Nice work! You made more good choices than bad. You understand that food waste creates methane, that soil health matters, and that local beats imported. But a few of your picks still left a mark. Learn from the feedback and try again!";msg.style.color='#afa';
   }else if(pct>=0.40){
     badge.textContent='🌱';title.textContent='LEARNING SPROUT';title.style.color='#fc6';
-    rank.textContent='RANK B  ROOM TO GROW';rank.style.color='#fc6';
-    msg.textContent="Not bad, but Greenville needs more from you! About half your choices sent food to the landfill or racked up carbon emissions. Remember: it's not just about the food itself  it's about what gets wasted, where it travels from, and what happens to the scraps. Every meal is a new chance.";msg.style.color='#fc6';
+    rank.textContent='RANK B — ROOM TO GROW';rank.style.color='#fc6';
+    msg.textContent="Not bad, but Irvine needs more from you! About half your choices sent food to the landfill or racked up carbon emissions. Remember: it's not just about the food itself — it's about what gets wasted, where it travels from, and what happens to the scraps. Every meal is a new chance.";msg.style.color='#fc6';
   }else if(pct>=0.15){
     badge.textContent='🍂';title.textContent='WILTING LEAF';title.style.color='#e84';
-    rank.textContent='RANK C  NEEDS WORK';rank.style.color='#e84';
-    msg.textContent="Rough day for the planet. Most of your choices added to landfill waste, pumped methane into the atmosphere, and ignored the importance of healthy soil. But knowledge is power  now you've seen what each choice really costs. Play again and see how much you can change!";msg.style.color='#f96';
+    rank.textContent='RANK C — NEEDS WORK';rank.style.color='#e84';
+    msg.textContent="Rough day for the planet. Most of your choices added to landfill waste, pumped methane into the atmosphere, and ignored the importance of healthy soil. But knowledge is power — now you've seen what each choice really costs. Play again and see how much you can change!";msg.style.color='#f96';
   }else{
     badge.textContent='💨';title.textContent='CARBON CRATER';title.style.color='#f44';
-    rank.textContent='RANK D  MAXIMUM IMPACT';rank.style.color='#f44';
-    msg.textContent="Yikes. You basically left a crater in Greenville's ecosystem. Methane from your wasted food is melting permafrost. Your beef choices leveled a chunk of forest. That plastic bottle will be here for 450 years. But hey  it's just a game, and now you know what NOT to do. Try again!";msg.style.color='#f76';
+    rank.textContent='RANK D — MAXIMUM IMPACT';rank.style.color='#f44';
+    msg.textContent="Yikes. You basically left a crater in Irvine's ecosystem. Methane from your wasted food is melting permafrost. Your beef choices leveled a chunk of forest. That plastic bottle will be here for 450 years. But hey — it's just a game, and now you know what NOT to do. Try again!";msg.style.color='#f76';
   }
 
   links.innerHTML='';
   [['https://www.shfb.org/','Second Harvest of Silicon Valley'],['https://www.epa.gov/sustainable-management-food/united-states-2030-food-loss-and-waste-reduction-goal','EPA: Food Waste Reduction'],['https://www.savethefood.com/','SaveTheFood.com'],['https://drawdown.org/solutions/reduced-food-waste','Project Drawdown: Reduced Food Waste']].forEach(([u,t])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.textContent=t;links.appendChild(a);});
 }
-
-
 
 // Title preview
 (function(){
@@ -496,4 +494,3 @@ function endGame(){
 </script>
 </body>
 </html>
-
