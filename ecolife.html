@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco Life: A Day in Greenville</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a12;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+#game{width:100%;max-width:740px;height:520px;position:relative;overflow:hidden;border-radius:10px;border:3px solid #1a2a1a;image-rendering:pixelated;background:#000}
+canvas#bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+canvas#sprites{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+
+#ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;z-index:10}
+#hud{position:absolute;top:0;left:0;right:0;height:40px;background:linear-gradient(180deg,rgba(0,0,0,0.9)0%,transparent);display:none;align-items:center;justify-content:space-between;padding:4px 14px;pointer-events:none}
+#hud span{font-family:'Courier New',monospace;font-size:11px;font-weight:bold;color:#8f8}
+#eco-meter{width:110px;height:8px;border:1px solid #4a4;border-radius:2px;background:#111;overflow:hidden}
+#eco-fill{height:100%;width:0%;background:linear-gradient(90deg,#2a2,#4f4);transition:width 0.6s;box-shadow:0 0 6px #3f3}
+
+#dlg{background:linear-gradient(0deg,rgba(2,4,10,0.97),rgba(5,10,20,0.95));border-top:2px solid #234;min-height:170px;padding:14px 18px;display:none;pointer-events:auto;position:relative}
+#dlg-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+#dlg-portrait{width:56px;height:56px;image-rendering:pixelated;flex-shrink:0;border:2px solid #334;border-radius:4px;background:#0a0f1a}
+#dlg-right{flex:1}
+#dlg-speaker{font-family:'Courier New',monospace;font-weight:bold;font-size:12px;color:#fc0;margin-bottom:6px}
+#dlg-text{font-family:'Courier New',monospace;font-size:12px;color:#cce;line-height:1.7;min-height:36px}
+#dlg-choices{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.ch-btn{flex:1;min-width:130px;background:rgba(15,25,40,0.9);border:2px solid #234;border-radius:6px;padding:10px 8px;cursor:pointer;pointer-events:auto;transition:all 0.2s;text-align:center}
+.ch-btn:hover{border-color:#5f5;background:rgba(20,50,30,0.7);transform:translateY(-2px);box-shadow:0 3px 12px rgba(50,255,50,0.15)}
+.ch-sprite{width:48px;height:48px;margin:0 auto 6px;image-rendering:pixelated}
+.ch-label{font-family:'Courier New',monospace;font-size:11px;color:#bbc;font-weight:bold}
+
+#fb{position:absolute;inset:0;background:rgba(0,0,0,0.85);z-index:20;display:none;flex-direction:column;justify-content:center;align-items:center;padding:28px;text-align:center;pointer-events:auto}
+#fb-title{font-family:'Courier New',monospace;font-weight:bold;font-size:16px;margin-bottom:10px}
+#fb-body{font-family:'Courier New',monospace;font-size:12px;color:#bbc;line-height:1.8;max-width:520px;margin-bottom:8px}
+#fb-points{font-family:'Courier New',monospace;font-weight:bold;font-size:12px;color:#8f8;margin-bottom:14px}
+#fb-fact{font-family:'Courier New',monospace;font-size:10px;color:#68a;line-height:1.6;max-width:480px;margin-bottom:16px;padding:8px 12px;border:1px solid #234;border-radius:4px;background:rgba(10,20,40,0.5)}
+.btn{font-family:'Courier New',monospace;font-weight:bold;background:#3f3;color:#000;border:none;padding:12px 26px;font-size:12px;cursor:pointer;border-radius:5px;text-transform:uppercase;pointer-events:auto}
+.btn:hover{background:#fff}
+
+.scr{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;z-index:30;padding:24px;text-align:center;pointer-events:auto;overflow-y:auto}
+.scr.on{display:flex}
+#title-scr{background:radial-gradient(ellipse at 50% 70%,#0a2815,#060c12 80%)}
+#title-scr h1{font-family:'Courier New',monospace;font-weight:bold;font-size:28px;color:#3f3;text-shadow:0 0 20px rgba(51,255,51,0.4),3px 3px 0 #041;line-height:1.6;margin-bottom:4px}
+.t-sub{font-family:'Courier New',monospace;font-size:11px;color:#6a8;margin-bottom:20px;letter-spacing:2px}
+#title-canvas{width:160px;height:100px;image-rendering:pixelated;margin-bottom:16px}
+.start-btn{font-family:'Courier New',monospace;font-weight:bold;background:transparent;color:#3f3;border:2px solid #3f3;padding:14px 32px;font-size:14px;cursor:pointer;text-transform:uppercase;transition:all 0.3s;animation:pulse 2s ease-in-out infinite}
+.start-btn:hover{background:#3f3;color:#000}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px rgba(51,255,51,0.2)}50%{box-shadow:0 0 22px rgba(51,255,51,0.5)}}
+.t-hint{font-family:'Courier New',monospace;font-size:9px;color:#445;margin-top:16px}
+
+.end-title{font-family:'Courier New',monospace;font-weight:bold;font-size:20px;line-height:1.8;margin-bottom:6px}
+.e-msg{font-family:'Courier New',monospace;font-size:11px;color:#aab;line-height:1.8;max-width:500px;margin-bottom:14px}
+.e-score{font-family:'Courier New',monospace;font-weight:bold;font-size:20px;color:#fc0;margin:8px 0 18px}
+.e-rank{font-family:'Courier New',monospace;font-weight:bold;font-size:13px;margin-bottom:8px;letter-spacing:1px}
+.e-links{margin:8px 0 14px}
+.e-links a{display:block;color:#0cc;font-family:'Courier New',monospace;font-size:10px;text-decoration:none;margin:5px 0;pointer-events:auto}
+.e-links a:hover{color:#f7f;text-decoration:underline}
+.end-badge{font-size:60px;margin:6px 0}
+
+#secret-scr{background:radial-gradient(ellipse at 50% 50%,#0a2a15,#000 80%)}
+#secret-scr .end-title{font-size:16px;color:#3f3;text-shadow:0 0 15px #3f3,0 0 30px #3f3;animation:glow 2s ease-in-out infinite}
+@keyframes glow{0%,100%{text-shadow:0 0 10px #3f3,0 0 20px #3f3}50%{text-shadow:0 0 25px #3f3,0 0 50px #3f3,0 0 80px #0c0}}
+.s-badge{font-size:70px;margin:8px 0;animation:spin 3s ease-in-out infinite}
+@keyframes spin{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(5deg)}}
+.s-rank{font-family:'Courier New',monospace;font-weight:bold;font-size:9px;color:#0fc;letter-spacing:3px;margin-bottom:10px}
+.particle{position:absolute;pointer-events:none;z-index:35;animation:fall linear forwards}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(540px) rotate(540deg);opacity:0}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="bg" width="370" height="260"></canvas>
+<canvas id="sprites" width="370" height="260"></canvas>
+
+<div id="ui">
+  <div id="hud">
+    <span id="hud-round">1/8</span>
+    <div id="eco-meter"><div id="eco-fill"></div></div>
+    <span id="hud-score">0 PTS</span>
+  </div>
+  <div id="dlg">
+    <div id="dlg-top">
+      <canvas id="dlg-portrait" width="28" height="28"></canvas>
+      <div id="dlg-right">
+        <div id="dlg-speaker"></div>
+        <div id="dlg-text"></div>
+      </div>
+    </div>
+    <div id="dlg-choices"></div>
+  </div>
+</div>
+
+<div id="fb">
+  <div id="fb-title"></div>
+  <div id="fb-body"></div>
+  <div id="fb-points"></div>
+  <div id="fb-fact"></div>
+  <button class="btn" onclick="advance()">CONTINUE</button>
+</div>
+
+<div id="title-scr" class="scr on">
+  <canvas id="title-canvas" width="80" height="50"></canvas>
+  <h1>ECO LIFE</h1>
+  <div class="t-sub">A DAY IN GREENVILLE</div>
+  <button class="start-btn" onclick="startGame()">START YOUR DAY</button>
+  <div class="t-hint">chiptune audio enabled</div>
+</div>
+
+<div id="end-scr" class="scr">
+  <div class="end-badge" id="end-badge"></div>
+  <div class="end-title" id="end-title" style="color:#fc0">DAY COMPLETE</div>
+  <div class="e-rank" id="end-rank"></div>
+  <div class="e-score" id="final-score"></div>
+  <p class="e-msg" id="end-msg"></p>
+  <div class="e-links" id="end-links"></div>
+  <button class="btn" onclick="location.reload()">PLAY AGAIN</button>
+</div>
+
+<div id="secret-scr" class="scr">
+  <div class="s-badge">🌍</div>
+  <div class="end-title">SECRET ENDING<br>UNLOCKED</div>
+  <div class="s-rank">GUARDIAN OF GREENVILLE</div>
+  <p class="e-msg" id="secret-msg"></p>
+  <div class="e-links">
+    <a href="https://www.shfb.org/" target="_blank">Second Harvest of Silicon Valley</a>
+    <a href="https://www.epa.gov/sustainable-management-food/united-states-2030-food-loss-and-waste-reduction-goal" target="_blank">EPA: Food Waste Reduction Goal</a>
+    <a href="https://www.savethefood.com/" target="_blank">SaveTheFood.com</a>
+    <a href="https://www.earthday.org/campaign/foodprints-for-future/" target="_blank">Earth Day: FoodPrints for the Future</a>
+    <a href="https://drawdown.org/solutions/reduced-food-waste" target="_blank">Project Drawdown: Reduced Food Waste</a>
+  </div>
+  <button class="btn" onclick="location.reload()">PLAY AGAIN</button>
+</div>
+</div>
+
+<script>
+// ============ PALETTE ============
+const P={
+  _:'transparent',K:'#111',W:'#fff',
+  S:'#e8c090',H:'#5a3a1a',B:'#2244cc',R:'#cc3333',G:'#33aa33',D:'#22662a',
+  Y:'#eecc33',O:'#dd8833',T:'#886644',L:'#aabb66',C:'#66cccc',P:'#cc66aa',
+  F:'#f5deb3',M:'#884422',V:'#775533',I:'#cccccc',J:'#888888',Q:'#ffaa44',
+  U:'#4466aa',X:'#ddddaa',Z:'#556633',N:'#222222',E:'#aa6633',A:'#ff8888',
+};
+function parseSprite(rows){return rows.map(r=>[...r].map(c=>P[c]||P._));}
+
+// ============ ALL SPRITES ============
+// Player
+const CHAR_IDLE=parseSprite(['____HHHH____','___HHHHHH___','___HSSHSS___','___SSWSWS___','___SSSSSS___','____SSSS____','___BBBBBB___','__BBBBBBBB__','__BBBBBBBB__','_BBBBBBBBBB_','____BBBB____','____BBBB____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
+const CHAR_WALK=parseSprite(['____HHHH____','___HHHHHH___','___HSSHSS___','___SSWSWS___','___SSSSSS___','____SSSS____','___BBBBBB___','__BBBBBBBB__','__BBBBBBBB__','_BBBBBBBBBB_','____BBBB____','____BBBB____','___S____S___','__S______S__','__KK____KK__','__KK____KK__']);
+
+// Mom  long auburn hair, green top
+const NPC_MOM=parseSprite(['___EEEEEE___','__EEEEEEEE__','__EESSEESS__','__ESSWSWSE__','__ESSSSSSE__','__E_SSSS_E__','___GGGGGG___','__GGGGGGGG__','__GGGGGGGG__','_GGGGGGGGGG_','____GGGG____','____GGGG____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
+
+// Lunch Lady  hair net, white apron over red
+const NPC_LUNCHLADY=parseSprite(['___IIIIII___','__IIIIIIII__','__IHSSHSSI__','___SSWSWS___','___SSSSSS___','____SSSS____','___WWWWWW___','__WWRRRWWW__','__WWRRRWWW__','_WWWRRRWWW__','____WWWW____','____RRRR____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
+
+// Friend  spiky dark hair, orange shirt
+const NPC_FRIEND=parseSprite(['____KKKK____','___KKNKKK___','__KKKKKKKK__','___KSSKSS___','___SSWSWS___','____SSSS____','___OOOOOO___','__OOOOOOOO__','__OOOOOOOO__','_OOOOOOOOOO_','____OOOO____','____OOOO____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
+
+// Farmer woman  wide sun hat, long hair, dark green overalls
+const NPC_FARMER=parseSprite(['__TTTTTTTT__','_TTTTTTTTTT_','___ESSEESS__','___ESSSWSE__','___SSSSSSE__','___E_SS_E___','___DDDDDD___','__DDZZDDZD__','__DDDDDDDD__','_DDZDDDZDD__','____DDDD____','____DDDD____','____S__S____','____S__S____','___TT__TT___','___TT__TT___']);
+
+// Dad  short hair, stubble jaw, maroon shirt
+const NPC_DAD=parseSprite(['____HHHH____','___HHHHHH___','___HSSHSS___','___SSWSWS___','___SJSSJSS__','____SSSS____','___MMMMMM___','__MMMMMMMM__','__MMMMMMMM__','_MMMMMMMMMM_','____MMMM____','____MMMM____','____S__S____','____S__S____','___KK__KK___','___KK__KK___']);
+
+// Alarm clock (small centered in 12x16)
+const NPC_ALARM=parseSprite(['____________','____________','____________','____________','___KKKKKK___','___KJJJJK___','___KJGGJK___','___KJJGJK___','___KJJJJK___','___KKKKKK___','____K__K____','____________','____________','____________','____________','____________']);
+
+const NPC_SPRITES={'ALARM CLOCK':NPC_ALARM,'MOM':NPC_MOM,'LUNCH LADY':NPC_LUNCHLADY,'FRIEND':NPC_FRIEND,'FARMER':NPC_FARMER,'DAD':NPC_DAD,'YOU':CHAR_IDLE};
+const NPC_SCENE_POS={'MOM':{x:240,y:116},'LUNCH LADY':{x:200,y:112},'FRIEND':{x:200,y:118},'FARMER':{x:250,y:93},'DAD':{x:220,y:103}};
+
+// Food sprites (12x12)
+const SPRITE_OATMEAL=parseSprite(['____________','___LLLLLL___','___LGGLGL___','__IIIIIIII__','_IXXXXXXXI_','_IXXQXXQXI_','_IXXXXXXXI_','_IXXQXQXXI_','_IXXXXXXXI_','__IIIIIIII__','___IIIIII___','____________']);
+const SPRITE_CEREAL=parseSprite(['__RRRRRR____','__RYYRYR____','__RRRRYR____','__RYRRYR____','__RRRRRR____','____________','___IIIIII___','___IXXXI____','___IXQXI____','___IXXXI____','___IIIIII___','____________']);
+const SPRITE_SANDWICH=parseSprite(['____________','___FFFFFF___','__FFFFFFFF__','__FGGLLGF___','__FMMMMMF___','__FFFFFFMF__','__FMMMMMF___','__FGGLLGF___','__FFFFFFFF__','___FFFFFF___','____________','____________']);
+const SPRITE_TENDERS=parseSprite(['____________','_QQQ__QQQ___','_QFQQ_QFQQ_','_QQFQ_QQFQ_','_QQQQ_QQQQ_','____________','__YYYYYY____','__YQYQYQ____','__YYYYYY____','__YQYQYQ____','__YYYYYY____','____________']);
+const SPRITE_WATERBOTTLE=parseSprite(['____II______','___CCCC_____','___CWWC_____','___CWWC_____','___CWWC_____','___CWWC_____','___CWWC_____','___CCCC_____','____________','____________','____________','____________']);
+const SPRITE_SODACAN=parseSprite(['____JJ______','___RRRR_____','___RWWR_____','___RRRRR____','___RWWR_____','___RWWR_____','___RRRR_____','____________','____________','____________','____________','____________']);
+const SPRITE_BURGER=parseSprite(['___FFFFF____','__FXFXFXF___','__FFFFFFF___','__GGLGGL____','__MMMMMMM___','__RRRRRRR___','__YYYYYYY___','__FFFFFFF___','___FFFFF____','____________','____________','____________']);
+const SPRITE_COMPOST=parseSprite(['____________','___GLLG_____','__TTTTTTT___','__TVTVTVT___','__TTTTTTT___','__TVTGTVT___','__TTTTTTT___','__TTVTTVT___','__TTTTTTT___','___TTTTT____','____________','____________']);
+const SPRITE_TRASH=parseSprite(['____JJJJ____','___JJJJJJ___','___JKJKJJ___','___JJJJJJ___','___JKJKJJ___','___JJJJJJ___','___JKJKJJ___','___JJJJJJ___','____JJJJ____','____________','____________','____________']);
+const SPRITE_BERRIES=parseSprite(['____GG______','___GDGD_____','__PPPPPP____','__PPWPPP____','__PPPPPP____','___PPPP_____','____________','____________','____________','____________','____________','____________']);
+const SPRITE_STEAK=parseSprite(['____________','__MMMMMM____','_MMRRMRMM___','_MRMMMRMM___','_MMMMRMMM___','_MMRMMMMM___','__MMMMMM____','___MMMM_____','____________','____________','____________','____________']);
+const SPRITE_LENTILS=parseSprite(['____________','___IIIIII___','__ITOOTTOI__','__IOTTOOTI__','__ITOOTOTI__','__IOTTOOTI__','__ITOOTTOI__','___IIIIII___','____________','____________','____________','____________']);
+const SPRITE_CHIPS=parseSprite(['___YYYY_____','__YYYYYY____','__YQYYQY____','__YYYYYY____','__YQYQYY____','__YYYYYY____','___YYYY_____','____________','____________','____________','____________','____________']);
+const SPRITE_CARROT=parseSprite(['____GGG_____','____GDG_____','___OOOO_____','___OQOO_____','____OOO_____','____OO______','_____O______','____________','____________','____________','____________','____________']);
+
+// ============ RENDER HELPERS ============
+function drawSpriteToCanvas(ctx,sprite,x,y,scale=1){
+  for(let r=0;r<sprite.length;r++)for(let c=0;c<sprite[r].length;c++){
+    if(sprite[r][c]!=='transparent'){ctx.fillStyle=sprite[r][c];ctx.fillRect(x+c*scale,y+r*scale,scale,scale);}
+  }
+}
+function spriteToDataURL(sprite,scale=4){
+  const w=sprite[0].length*scale,h=sprite.length*scale;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  drawSpriteToCanvas(cv.getContext('2d'),sprite,0,0,scale);return cv.toDataURL();
+}
+
+// ============ SCENES ============
+const bgC=document.getElementById('bg'),bgX=bgC.getContext('2d');
+const spC=document.getElementById('sprites'),spX=spC.getContext('2d');
+
+function drawTree(ctx,x,y){
+  ctx.fillStyle='#654';ctx.fillRect(x-2,y,6,30);
+  ctx.fillStyle='#2a7a2a';ctx.beginPath();ctx.arc(x+1,y-5,16,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#3a8a3a';ctx.beginPath();ctx.arc(x+4,y-10,11,0,Math.PI*2);ctx.fill();
+}
+
+const SCENES={
+  bedroom:{draw(ctx){
+    ctx.fillStyle='#1a1520';ctx.fillRect(0,0,370,260);
+    ctx.fillStyle='#2a2218';ctx.fillRect(0,180,370,80);
+    ctx.fillStyle='#332a20';for(let i=0;i<370;i+=30)ctx.fillRect(i,180,28,80);
+    ctx.fillStyle='#445';ctx.fillRect(20,120,80,60);
+    ctx.fillStyle='#668';ctx.fillRect(20,110,80,15);
+    ctx.fillStyle='#fff';ctx.fillRect(25,115,20,8);
+    ctx.fillStyle='#223';ctx.fillRect(200,40,80,70);ctx.fillStyle='#334';ctx.fillRect(204,44,72,62);
+    const grd=ctx.createLinearGradient(204,44,204,106);grd.addColorStop(0,'#1a1040');grd.addColorStop(0.6,'#cc6633');grd.addColorStop(1,'#ffaa55');
+    ctx.fillStyle=grd;ctx.fillRect(204,44,72,62);
+    ctx.fillStyle='#222';ctx.fillRect(112,155,22,16);ctx.fillStyle='#3f3';ctx.font='6px monospace';ctx.fillText('6:30',114,166);
+  }},
+  kitchen:{draw(ctx){
+    ctx.fillStyle='#f5e8d0';ctx.fillRect(0,0,370,260);ctx.fillStyle='#e8dac0';ctx.fillRect(0,0,370,140);
+    ctx.fillStyle='#d8caa8';for(let y=0;y<140;y+=20)for(let x=0;x<370;x+=20)ctx.fillRect(x+1,y+1,18,18);
+    ctx.fillStyle='#b89968';ctx.fillRect(0,140,370,120);ctx.fillStyle='#a88858';for(let x=0;x<370;x+=35)ctx.fillRect(x,140,33,120);
+    ctx.fillStyle='#8a7a5a';ctx.fillRect(0,110,370,35);ctx.fillStyle='#9a8a6a';ctx.fillRect(0,108,370,6);
+    ctx.fillStyle='#aaddff';ctx.fillRect(150,20,70,70);
+    ctx.fillStyle='#c8b898';ctx.fillRect(148,18,74,4);ctx.fillRect(148,88,74,4);ctx.fillRect(148,18,4,74);ctx.fillRect(218,18,4,74);ctx.fillRect(183,18,4,74);
+  }},
+  cafeteria:{draw(ctx){
+    ctx.fillStyle='#d8d0b8';ctx.fillRect(0,0,370,130);
+    ctx.fillStyle='#b0a888';ctx.fillRect(0,130,370,130);ctx.fillStyle='#a09878';
+    for(let y=130;y<260;y+=16)for(let x=0;x<370;x+=16){if((x/16+y/16)%2===0)ctx.fillRect(x,y,16,16);}
+    ctx.fillStyle='#888';ctx.fillRect(0,100,370,35);ctx.fillStyle='#999';ctx.fillRect(0,98,370,5);
+    ctx.fillStyle='rgba(180,220,255,0.3)';ctx.fillRect(20,60,330,40);
+    ctx.fillStyle='#aaa';ctx.fillRect(20,58,4,44);ctx.fillRect(180,58,4,44);ctx.fillRect(346,58,4,44);
+    ctx.fillStyle='#bbb';ctx.fillRect(40,104,60,20);ctx.fillRect(130,104,60,20);ctx.fillRect(230,104,60,20);
+    ctx.fillStyle='#e85';ctx.fillRect(45,107,20,14);ctx.fillStyle='#6a4';ctx.fillRect(135,107,20,14);ctx.fillStyle='#da3';ctx.fillRect(235,107,20,14);
+    ctx.fillStyle='#345';ctx.fillRect(100,10,170,30);ctx.fillStyle='#fff';ctx.font='bold 9px monospace';ctx.fillText('GREENVILLE CAFETERIA',110,30);
+  }},
+  hallway:{draw(ctx){
+    ctx.fillStyle='#c8c0a8';ctx.fillRect(0,0,370,260);
+    const cl=['#4466aa','#3355aa','#4477bb','#3366aa'];
+    for(let x=0;x<370;x+=22){ctx.fillStyle=cl[(x/22)%4|0];ctx.fillRect(x+1,20,20,120);ctx.fillStyle='#223';ctx.fillRect(x+8,70,6,4);}
+    ctx.fillStyle='#a09878';ctx.fillRect(0,145,370,115);ctx.fillStyle='#908868';for(let x=0;x<370;x+=40)ctx.fillRect(x,145,38,115);
+    ctx.fillStyle='#ff8';ctx.fillRect(160,0,50,8);
+    ctx.fillStyle='rgba(255,255,200,0.1)';ctx.beginPath();ctx.moveTo(160,8);ctx.lineTo(100,145);ctx.lineTo(270,145);ctx.lineTo(210,8);ctx.fill();
+  }},
+  park:{draw(ctx){
+    const sk=ctx.createLinearGradient(0,0,0,130);sk.addColorStop(0,'#3388cc');sk.addColorStop(1,'#88ccee');
+    ctx.fillStyle=sk;ctx.fillRect(0,0,370,130);
+    ctx.fillStyle='#ffe844';ctx.beginPath();ctx.arc(300,40,22,0,Math.PI*2);ctx.fill();
+    const gr=ctx.createLinearGradient(0,130,0,260);gr.addColorStop(0,'#4a4');gr.addColorStop(1,'#2a6a2a');
+    ctx.fillStyle=gr;ctx.fillRect(0,130,370,130);
+    ctx.fillStyle='#c8b888';ctx.fillRect(140,130,90,130);ctx.fillStyle='#b8a878';ctx.fillRect(145,130,80,130);
+    drawTree(ctx,40,90);drawTree(ctx,120,100);drawTree(ctx,280,85);drawTree(ctx,340,95);
+    ctx.fillStyle='#654';ctx.fillRect(60,160,50,6);ctx.fillRect(62,166,4,16);ctx.fillRect(104,166,4,16);
+  }},
+  secondharvest:{draw(ctx){
+    const sk=ctx.createLinearGradient(0,0,0,100);sk.addColorStop(0,'#dd8833');sk.addColorStop(1,'#ffcc66');
+    ctx.fillStyle=sk;ctx.fillRect(0,0,370,100);
+    ctx.fillStyle='#5a3a1a';ctx.fillRect(0,100,370,160);
+    ctx.fillStyle='#4a2a0a';for(let y=110;y<260;y+=18)ctx.fillRect(0,y,370,8);
+    ctx.fillStyle='#3a3';for(let x=20;x<360;x+=30)for(let y=115;y<250;y+=18){ctx.fillRect(x,y-6,2,6);ctx.fillRect(x-2,y-8,6,3);}
+    ctx.fillStyle='#876';for(let x=0;x<370;x+=25)ctx.fillRect(x,88,4,20);
+    ctx.fillRect(0,92,370,3);
+    ctx.fillStyle='#2a5a2a';ctx.fillRect(130,12,110,28);
+    ctx.fillStyle='#fff';ctx.font='bold 7px monospace';ctx.fillText('SECOND HARVEST',138,24);ctx.fillText('COMMUNITY FARM',138,34);
+    ctx.fillStyle='#654';ctx.fillRect(183,40,4,52);
+  }},
+  dinner:{draw(ctx){
+    ctx.fillStyle='#2a1a10';ctx.fillRect(0,0,370,260);ctx.fillStyle='#3a2a18';ctx.fillRect(0,0,370,140);
+    ctx.fillStyle='#1a1208';ctx.fillRect(0,140,370,120);
+    ctx.fillStyle='#5a4020';ctx.fillRect(80,120,210,16);ctx.fillStyle='#4a3018';ctx.fillRect(140,136,10,60);ctx.fillRect(240,136,10,60);
+    ctx.fillStyle='#f5deb3';ctx.fillRect(183,108,4,12);ctx.fillStyle='#ff8';ctx.fillRect(182,104,6,6);
+    ctx.fillStyle='rgba(255,255,100,0.1)';ctx.beginPath();ctx.arc(185,107,30,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#112';ctx.fillRect(20,30,70,60);
+    ctx.fillStyle='#ff8';ctx.beginPath();ctx.arc(40,55,2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(60,45,1.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(75,60,1,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#dde';ctx.beginPath();ctx.arc(70,42,8,0,Math.PI*2);ctx.fill();
+  }},
+  night:{draw(ctx){
+    ctx.fillStyle='#060810';ctx.fillRect(0,0,370,260);
+    ctx.fillStyle='#fff';for(let i=0;i<40;i++){const sx=Math.sin(i*137.5)*180+185,sy=Math.cos(i*97.3)*60+60;ctx.fillRect(sx|0,Math.abs(sy|0),1+(i%3===0?1:0),1);}
+    ctx.fillStyle='#0a1a0a';ctx.fillRect(0,180,370,80);
+    ctx.fillStyle='#2a2218';ctx.fillRect(120,120,130,60);
+    ctx.fillStyle='#3a1a0a';ctx.beginPath();ctx.moveTo(110,120);ctx.lineTo(185,80);ctx.lineTo(260,120);ctx.fill();
+    ctx.fillStyle='#cc8';ctx.fillRect(145,135,25,20);ctx.fillRect(200,135,25,20);
+    ctx.fillStyle='rgba(255,200,100,0.08)';ctx.beginPath();ctx.arc(185,150,60,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#4a3020';ctx.fillRect(175,145,20,35);
+  }}
+};
+
+function renderScene(name,npcKey){
+  bgX.clearRect(0,0,370,260);
+  SCENES[name].draw(bgX);
+  if(npcKey&&NPC_SCENE_POS[npcKey]){
+    const pos=NPC_SCENE_POS[npcKey],spr=NPC_SPRITES[npcKey];
+    if(spr)drawSpriteToCanvas(bgX,spr,pos.x,pos.y,2);
+  }
+}
+
+function drawPortrait(speakerKey){
+  const pc=document.getElementById('dlg-portrait'),px=pc.getContext('2d');
+  px.clearRect(0,0,28,28);
+  const spr=NPC_SPRITES[speakerKey]||CHAR_IDLE;
+  for(let r=0;r<Math.min(10,spr.length);r++)for(let c=0;c<spr[r].length;c++){
+    if(spr[r][c]!=='transparent'){px.fillStyle=spr[r][c];px.fillRect(c*2+2,r*2+4,2,2);}
+  }
+}
+
+let charFrame=0,charX=60,charTargetX=60,charY=0;
+function renderChar(){
+  spX.clearRect(0,0,370,260);
+  charFrame=(charFrame+1)%60;
+  const sprite=(charFrame<30)?CHAR_IDLE:CHAR_WALK;
+  if(charX<charTargetX)charX=Math.min(charX+1.5,charTargetX);
+  if(charX>charTargetX)charX=Math.max(charX-1.5,charTargetX);
+  drawSpriteToCanvas(spX,sprite,charX|0,charY,2);
+}
+let animId;
+function animLoop(){renderChar();animId=requestAnimationFrame(animLoop);}
+
+// ============ AUDIO ============
+let audioCtx=null,bgmInt=null;
+function initAudio(){if(audioCtx)return;audioCtx=new(window.AudioContext||window.webkitAudioContext)();startBGM();}
+function note(freq,type,dur,vol=0.05,del=0){
+  if(!audioCtx||!freq)return;const t=audioCtx.currentTime+del;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur);
+}
+function startBGM(){
+  const mel=[262,294,330,392,440,392,330,294,262,330,392,440,523,440,392,330,349,392,440,523,587,523,440,392,330,294,262,294,330,392,440,0];
+  const bass=[131,0,131,0,165,0,165,0,131,0,131,0,175,0,175,0,175,0,175,0,196,0,196,0,131,0,131,0,131,0,165,0];
+  const t=60000/140/2;let s=0;
+  bgmInt=setInterval(()=>{
+    const m=mel[s%mel.length],b=bass[s%bass.length];
+    if(m)note(m,'square',0.13,0.03);if(b)note(b,'triangle',0.2,0.04);
+    if(s%4===0)note(80,'sine',0.1,0.06);if(s%4===2)note(6000+Math.random()*3000,'square',0.015,0.012);
+    if(s%8===0&&m)note(m*2,'square',0.06,0.015,0.05);s++;
+  },t);
+}
+function sfxGood(){note(523,'square',0.07,0.07);note(659,'square',0.07,0.07,0.07);note(784,'square',0.14,0.07,0.14);}
+function sfxBad(){note(200,'sawtooth',0.2,0.05);note(160,'sawtooth',0.3,0.05,0.12);}
+function sfxVictory(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>note(f,'square',0.2,0.06,i*0.1));}
+
+// ============ GAME DATA ============
+const rounds=[
+  {scene:'bedroom',charPos:50,charYpos:145,npc:null,speaker:'ALARM CLOCK',
+   text:"BEEP BEEP! 6:30 AM. Rise and shine! Time to start your day in Greenville. Get up and head to the kitchen for breakfast!",
+   choices:[{sprite:null,label:"Get up!",points:0,good:true,auto:true,feedback:"You stretch, yawn, and head downstairs. What a beautiful morning!",fact:null}]},
+  {scene:'kitchen',charPos:80,charYpos:148,npc:'MOM',speaker:'MOM',
+   text:"Good morning, sweetie! I've got two breakfast options  oatmeal with fruit, or sugary cereal. What sounds good?",
+   choices:[
+     {sprite:SPRITE_OATMEAL,label:"Oatmeal & Fruit",points:100,good:true,feedback:"Great choice! Oats are locally grown and have one of the smallest carbon footprints of any crop.",fact:"ECO FACT: Oats require 80% less water to produce than most animal-based breakfasts. Growing oats also helps build healthy topsoil  the same soil that stores carbon and fights climate change."},
+     {sprite:SPRITE_CEREAL,label:"Sugary Cereal",points:20,good:false,feedback:"That cereal is heavily processed and shipped across the country. All that manufacturing and transport adds up.",fact:"ECO FACT: Ultra-processed foods account for a huge share of food-related emissions. The factories, packaging, and long-distance shipping all create CO2. Plus, the sugar often comes from monoculture farms that degrade soil health."}]},
+  {scene:'cafeteria',charPos:55,charYpos:145,npc:'LUNCH LADY',speaker:'LUNCH LADY',
+   text:"Welcome to lunch! California law says every meal has to include a fruit or vegetable serving. Today's specials: Fried Chicken Sandwich, or Chicken Tenders with Fries. Pick one!",
+   choices:[
+     {sprite:SPRITE_SANDWICH,label:"Chicken Sandwich",points:15,good:false,feedback:"Uh oh  the sandwich doesn't come with a fruit or veggie. California regulations say you MUST take one, so you also have to grab a juice box... but you don't want it.",fact:"FOOD WASTE FACT: Because the sandwich has no vegetable component, you're forced to take an unwanted juice to meet California's school meal rules. That juice goes straight in the trash. Across the state, MILLIONS of pounds of food get thrown away in school cafeterias every year  much of it mandatory sides that students never wanted.",followUp:{speaker:'YOU',text:"*sigh* You toss the juice box in the trash. That's food  and resources  completely wasted just because the meal didn't have its own veggie component built in."}},
+     {sprite:SPRITE_TENDERS,label:"Tenders & Fries",points:100,good:true,feedback:"Smart pick! The fries count as your vegetable serving (potatoes are a vegetable!), so you don't need to take anything extra. Nothing gets wasted!",fact:"FOOD WASTE FACT: When a meal already includes its required veggie or fruit, students don't have to take unwanted extras that end up in the trash. Reducing food waste at school is one of the easiest ways to shrink a cafeteria's carbon footprint. Wasted food in landfills produces methane  a greenhouse gas 80x more potent than CO2 over 20 years."}]},
+  {scene:'hallway',charPos:40,charYpos:150,npc:'FRIEND',speaker:'FRIEND',
+   text:"Hey! I've got snacks. Want some imported chips from overseas, or there's fresh carrots from the school garden?",
+   choices:[
+     {sprite:SPRITE_CHIPS,label:"Imported Chips",points:10,good:false,feedback:"Those chips were shipped thousands of miles in plastic packaging. The transport emissions and packaging waste really add up.",fact:"ECO FACT: Food transportation  called 'food miles'  accounts for about 6% of all greenhouse gas emissions. Heavily packaged snack foods also generate tons of plastic waste that can take 400+ years to decompose in landfills."},
+     {sprite:SPRITE_CARROT,label:"Garden Carrots",points:100,good:true,feedback:"From the school garden right to your hand! Zero food miles, zero packaging, zero waste.",fact:"SOIL FACT: School gardens don't just grow food  they build healthy soil. Healthy soil is one of Earth's biggest carbon sinks, storing more carbon than all the world's forests combined. Every carrot pulled from healthy soil is a tiny act of climate action."}]},
+  {scene:'park',charPos:170,charYpos:145,npc:null,speaker:'YOU',
+   text:"After school, you head to the park. You're thirsty! There's a water fountain, or you could buy a plastic water bottle from the vending machine.",
+   choices:[
+     {sprite:SPRITE_WATERBOTTLE,label:"Refill Bottle",points:100,good:true,feedback:"Perfect! Your reusable bottle saves another piece of plastic from ending up in a landfill or the ocean.",fact:"WASTE FACT: A single reusable bottle replaces about 150 plastic bottles per year. Only 30% of plastic bottles actually get recycled  the rest end up in landfills where they take 450 years to break down, slowly releasing microplastics into the soil and water."},
+     {sprite:SPRITE_SODACAN,label:"Plastic Bottle",points:0,good:false,feedback:"That plastic bottle will probably outlive your great-great-grandchildren. Literally.",fact:"METHANE FACT: When plastic and food waste decompose in landfills without oxygen, they produce methane. Landfills are the third-largest source of methane in the US. This methane also accelerates permafrost thaw in the Arctic, which releases even MORE stored methane  a dangerous feedback loop."}]},
+  {scene:'secondharvest',charPos:60,charYpos:125,npc:'FARMER',speaker:'FARMER',
+   text:"Welcome to Second Harvest Community Farm! We're composting food scraps to feed the soil. Do you want to compost your leftovers, or just toss everything in the trash?",
+   choices:[
+     {sprite:SPRITE_COMPOST,label:"Compost It",points:100,good:true,feedback:"Amazing! Composting turns waste into rich soil instead of methane-producing landfill waste.",fact:"SOIL FACT: Composting doesn't just reduce waste  it rebuilds topsoil. The world loses 24 billion tons of topsoil every year to erosion and bad farming. Healthy soil stores water, sequesters carbon, and grows nutritious food. Composting closes the loop: food becomes soil becomes food again."},
+     {sprite:SPRITE_TRASH,label:"Trash It",points:0,good:false,feedback:"Into the landfill it goes... where it'll rot without oxygen and pump methane into the atmosphere for decades.",fact:"PERMAFROST FACT: Methane from landfills contributes to global warming, which is thawing Arctic permafrost. Permafrost contains 1.5 TRILLION tons of frozen carbon  twice what's currently in the atmosphere. As it melts, that carbon becomes CO2 and methane, warming the planet even faster. Every bit of food waste we divert from landfills helps slow this cycle."}]},
+  {scene:'dinner',charPos:100,charYpos:135,npc:'DAD',speaker:'DAD',
+   text:"Dinner time! Tonight it's either imported beef steak, or lentil soup made with veggies from Second Harvest farm. What'll it be?",
+   choices:[
+     {sprite:SPRITE_STEAK,label:"Imported Steak",points:5,good:false,feedback:"Beef has the largest environmental footprint of any common food  by a huge margin.",fact:"CLIMATE FACT: Producing 1 pound of beef requires 1,800 gallons of water and generates 27x more CO2 than producing lentils. Cattle ranching is the #1 driver of Amazon deforestation, destroying trees that absorb CO2. The cattle themselves produce methane through digestion  livestock account for 14.5% of all global greenhouse gas emissions."},
+     {sprite:SPRITE_LENTILS,label:"Lentil Soup",points:100,good:true,feedback:"Lentils are a protein powerhouse that actually HELP the environment!",fact:"SOIL FACT: Lentils are nitrogen-fixing plants  their roots pull nitrogen from the air and deposit it in the soil, naturally fertilizing the earth for the next crop. This means farmers need less synthetic fertilizer (which is made from fossil fuels). Lentils need 50x less water than beef per gram of protein."}]},
+  {scene:'night',charPos:155,charYpos:148,npc:null,speaker:'YOU',
+   text:"What a day! Time for a bedtime snack. Mom left out local berries and honey, or there's a big beef burger you could microwave.",
+   choices:[
+     {sprite:SPRITE_BERRIES,label:"Berries & Honey",points:100,good:true,feedback:"Local berries support nearby farms and pollinators. Bees are essential to our food system!",fact:"ECOSYSTEM FACT: One-third of all the food we eat depends on bee pollination. Local honey supports beekeepers who maintain healthy hives. By buying local, you reduce transport emissions AND help sustain the pollinator networks that keep our food supply alive. Plus  healthy soil from local farms stores carbon underground where it belongs."},
+     {sprite:SPRITE_BURGER,label:"Beef Burger",points:5,good:false,feedback:"More beef, more emissions. Plus microwaving processed food uses extra energy for packaging that goes straight to the landfill.",fact:"FULL PICTURE: That burger's footprint includes: deforestation for cattle grazing, methane from the cow, fossil fuels for processing and freezing, plastic packaging for the landfill, and energy to microwave it. Every step in the chain adds up. Meanwhile, those berries grew in sunshine and rain a few miles away."}]}
+];
+
+// ============ GAME LOGIC ============
+let score=0,round=0;
+const maxScore=rounds.reduce((s,r)=>s+Math.max(...r.choices.map(c=>c.points)),0);
+const $=id=>document.getElementById(id);
+
+function startGame(){initAudio();$('title-scr').classList.remove('on');$('hud').style.display='flex';animLoop();loadRound();}
+
+function loadRound(){
+  const r=rounds[round];
+  renderScene(r.scene,r.npc);charTargetX=r.charPos;charY=r.charYpos||145;
+  $('hud-round').textContent=`${round+1}/${rounds.length}`;
+  drawPortrait(r.speaker);
+
+  if(r.choices.length===1&&r.choices[0].auto){
+    $('dlg-speaker').textContent=r.speaker;$('dlg-text').textContent=r.text;$('dlg-choices').innerHTML='';
+    const btn=document.createElement('div');btn.className='ch-btn';
+    btn.innerHTML=`<div class="ch-label">${r.choices[0].label}</div>`;
+    btn.onclick=()=>{$('dlg').style.display='none';$('fb-title').textContent='';$('fb-title').style.color='#8f8';$('fb-body').textContent=r.choices[0].feedback;$('fb-points').textContent='';$('fb-fact').textContent='';$('fb').style.display='flex';};
+    $('dlg-choices').appendChild(btn);$('dlg').style.display='block';return;
+  }
+  $('dlg-speaker').textContent=r.speaker;$('dlg-text').textContent=r.text;
+  const cont=$('dlg-choices');cont.innerHTML='';
+  r.choices.forEach((c,i)=>{
+    const btn=document.createElement('div');btn.className='ch-btn';let inner='';
+    if(c.sprite)inner+=`<img class="ch-sprite" src="${spriteToDataURL(c.sprite)}" alt="${c.label}">`;
+    inner+=`<div class="ch-label">${c.label}</div>`;btn.innerHTML=inner;btn.onclick=()=>choose(i);cont.appendChild(btn);
+  });
+  $('dlg').style.display='block';
+}
+
+function choose(i){
+  const c=rounds[round].choices[i];score+=c.points;
+  $('hud-score').textContent=score+' PTS';$('eco-fill').style.width=((score/maxScore)*100)+'%';
+  $('dlg').style.display='none';
+  if(c.good){sfxGood();$('fb-title').textContent='GREAT CHOICE!';$('fb-title').style.color='#3f3';}
+  else{sfxBad();$('fb-title').textContent='NOT SO GREEN...';$('fb-title').style.color='#f64';}
+  let body=c.feedback;if(c.followUp)body+='\n\n'+c.followUp.text;
+  $('fb-body').textContent=body;$('fb-points').textContent=c.points>0?`+${c.points} pts`:'+ 0 pts';$('fb-fact').textContent=c.fact||'';$('fb').style.display='flex';
+}
+
+function advance(){$('fb').style.display='none';round++;if(round>=rounds.length){endGame();return;}loadRound();}
+
+function spawnParticles(){
+  const em=['🌿','🍃','🌎','💚','🌱','✨','🌻','🦋','🐝','🌈','⭐','🍀'];let c=0;
+  const iv=setInterval(()=>{if(c>=50){clearInterval(iv);return;}
+    const p=document.createElement('div');p.className='particle';p.textContent=em[Math.floor(Math.random()*em.length)];
+    p.style.left=Math.random()*100+'%';p.style.top='-20px';p.style.fontSize=(14+Math.random()*10)+'px';
+    p.style.animationDuration=(2+Math.random()*3)+'s';$('game').appendChild(p);setTimeout(()=>p.remove(),6000);c++;
+  },100);
+}
+
+function endGame(){
+  if(bgmInt)clearInterval(bgmInt);cancelAnimationFrame(animId);
+  $('hud').style.display='none';$('dlg').style.display='none';
+  const pct=score/maxScore;
+
+  // SECRET ENDING
+  if(score===maxScore){
+    $('secret-scr').classList.add('on');
+    $('secret-msg').textContent="Hello! If you are Ms. Tsai, I knew you would make it. But if you aren't Ms. Tsai, I still hope you enjoyed my game! To learn more about food waste, soil health, and what you can do to help, check out the links below.";
+    sfxVictory();setTimeout(spawnParticles,500);return;
+  }
+
+  // TIERED ENDINGS
+  $('end-scr').classList.add('on');$('final-score').textContent=`${score} / ${maxScore}`;
+  const badge=$('end-badge'),title=$('end-title'),rank=$('end-rank'),msg=$('end-msg'),links=$('end-links');
+
+  if(pct>=0.85){
+    badge.textContent='🌳';title.textContent='ECO CHAMPION';title.style.color='#3f3';
+    rank.textContent='RANK S  ALMOST PERFECT';rank.style.color='#3f3';
+    msg.textContent="Incredible! You were SO close to a perfect day. Just one or two slips kept you from unlocking the secret ending. Your choices saved food from the landfill, protected soil, and cut emissions. Try one more time for that flawless run  there's a secret waiting for you...";msg.style.color='#afa';
+  }else if(pct>=0.65){
+    badge.textContent='🌿';title.textContent='GREEN ALLY';title.style.color='#8c8';
+    rank.textContent='RANK A  SOLID EFFORT';rank.style.color='#8c8';
+    msg.textContent="Nice work! You made more good choices than bad. You understand that food waste creates methane, that soil health matters, and that local beats imported. But a few of your picks still left a mark. Learn from the feedback and try again!";msg.style.color='#afa';
+  }else if(pct>=0.40){
+    badge.textContent='🌱';title.textContent='LEARNING SPROUT';title.style.color='#fc6';
+    rank.textContent='RANK B  ROOM TO GROW';rank.style.color='#fc6';
+    msg.textContent="Not bad, but Greenville needs more from you! About half your choices sent food to the landfill or racked up carbon emissions. Remember: it's not just about the food itself  it's about what gets wasted, where it travels from, and what happens to the scraps. Every meal is a new chance.";msg.style.color='#fc6';
+  }else if(pct>=0.15){
+    badge.textContent='🍂';title.textContent='WILTING LEAF';title.style.color='#e84';
+    rank.textContent='RANK C  NEEDS WORK';rank.style.color='#e84';
+    msg.textContent="Rough day for the planet. Most of your choices added to landfill waste, pumped methane into the atmosphere, and ignored the importance of healthy soil. But knowledge is power  now you've seen what each choice really costs. Play again and see how much you can change!";msg.style.color='#f96';
+  }else{
+    badge.textContent='💨';title.textContent='CARBON CRATER';title.style.color='#f44';
+    rank.textContent='RANK D  MAXIMUM IMPACT';rank.style.color='#f44';
+    msg.textContent="Yikes. You basically left a crater in Greenville's ecosystem. Methane from your wasted food is melting permafrost. Your beef choices leveled a chunk of forest. That plastic bottle will be here for 450 years. But hey  it's just a game, and now you know what NOT to do. Try again!";msg.style.color='#f76';
+  }
+
+  links.innerHTML='';
+  [['https://www.shfb.org/','Second Harvest of Silicon Valley'],['https://www.epa.gov/sustainable-management-food/united-states-2030-food-loss-and-waste-reduction-goal','EPA: Food Waste Reduction'],['https://www.savethefood.com/','SaveTheFood.com'],['https://drawdown.org/solutions/reduced-food-waste','Project Drawdown: Reduced Food Waste']].forEach(([u,t])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.textContent=t;links.appendChild(a);});
+}
+
+
+
+// Title preview
+(function(){
+  const tc=document.getElementById('title-canvas'),tx=tc.getContext('2d');
+  drawSpriteToCanvas(tx,CHAR_IDLE,16,10,2);
+  tx.fillStyle='#543';tx.fillRect(50,18,24,20);
+  tx.fillStyle='#765';tx.beginPath();tx.moveTo(46,18);tx.lineTo(62,6);tx.lineTo(78,18);tx.fill();
+  tx.fillStyle='#cc8';tx.fillRect(55,24,6,5);tx.fillRect(65,24,6,5);
+  tx.fillStyle='#654';tx.fillRect(6,24,3,14);
+  tx.fillStyle='#3a3';tx.beginPath();tx.arc(7,20,7,0,Math.PI*2);tx.fill();
+  tx.fillStyle='#2a5a2a';tx.fillRect(0,38,80,12);
+})();
+</script>
+</body>
+</html>
+
