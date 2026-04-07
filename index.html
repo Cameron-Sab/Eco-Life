@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eco Life: A Day in Greenville</title>
+<title>Eco Life: A Day in Irvine</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#0a0a12;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
@@ -101,7 +101,7 @@ canvas#sprites{position:absolute;inset:0;width:100%;height:100%;image-rendering:
 <div id="title-scr" class="scr on">
   <canvas id="title-canvas" width="80" height="50"></canvas>
   <h1>ECO LIFE</h1>
-  <div class="t-sub">A DAY IN GREENVILLE</div>
+  <div class="t-sub">A DAY IN IRVINE</div>
   <button class="start-btn" onclick="startGame()">START YOUR DAY</button>
   <div class="t-hint">chiptune audio enabled</div>
 </div>
@@ -119,7 +119,7 @@ canvas#sprites{position:absolute;inset:0;width:100%;height:100%;image-rendering:
 <div id="secret-scr" class="scr">
   <div class="s-badge">🌍</div>
   <div class="end-title">SECRET ENDING<br>UNLOCKED</div>
-  <div class="s-rank">GUARDIAN OF GREENVILLE</div>
+  <div class="s-rank">GUARDIAN OF IRVINE</div>
   <p class="e-msg" id="secret-msg"></p>
   <div class="e-links">
     <a href="https://www.shfb.org/" target="_blank">Second Harvest of Silicon Valley</a>
@@ -237,7 +237,7 @@ const SCENES={
     ctx.fillStyle='#aaa';ctx.fillRect(20,58,4,44);ctx.fillRect(180,58,4,44);ctx.fillRect(346,58,4,44);
     ctx.fillStyle='#bbb';ctx.fillRect(40,104,60,20);ctx.fillRect(130,104,60,20);ctx.fillRect(230,104,60,20);
     ctx.fillStyle='#e85';ctx.fillRect(45,107,20,14);ctx.fillStyle='#6a4';ctx.fillRect(135,107,20,14);ctx.fillStyle='#da3';ctx.fillRect(235,107,20,14);
-    ctx.fillStyle='#345';ctx.fillRect(100,10,170,30);ctx.fillStyle='#fff';ctx.font='bold 9px monospace';ctx.fillText('GREENVILLE CAFETERIA',110,30);
+    ctx.fillStyle='#345';ctx.fillRect(100,10,170,30);ctx.fillStyle='#fff';ctx.font='bold 9px monospace';ctx.fillText('IRVINE CAFETERIA',110,30);
   }},
   hallway:{draw(ctx){
     ctx.fillStyle='#c8c0a8';ctx.fillRect(0,0,370,260);
